@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF6F19">
+<meta name="description" content="Brunna: costos de recetas y precios de venta">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brunna">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Brunna Costos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y práctico, como la libreta de una pastelera de barrio.
+   IDEA: la libreta de costos de Brunna: recetas, precios del almacén y lo que conviene cobrar.
+   PICTURE: la herramienta en uso; el precio de venta grande en una etiqueta naranja.
+   COLOUR and TYPE: naranja del logo #FF6F19 con marrón #2F0D00; Outfit para títulos, Inter para texto.
+   LAYOUT: una columna de celular, cabecera naranja, pestañas abajo, hojas que suben desde abajo. */
+:root{color-scheme:light dark;--or:#FF6F19;--br:#2F0D00;--bg:light-dark(#FFFFFF,#170A04);--ink:light-dark(#2F0D00,#FBEDE2);--mut:light-dark(#6E5446,#C9AE9F);--soft:light-dark(#FFF1E6,#2A150B);--line:light-dark(#F2DACB,#43281A);--acc:light-dark(#B84A00,#FF8A42);--card:light-dark(#FFFFFF,#1F0F07);--bad:light-dark(#A1260F,#FF9C85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#shell{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);border-inline:1px solid var(--line)}
+header.top{background:var(--or);color:var(--br);padding:calc(18px + env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.badge{width:48px;height:48px;flex:none;border-radius:50%;background:var(--or);border:3px solid #fff;box-shadow:0 0 0 2px var(--br);display:grid;place-items:center;font:800 8.5px Outfit,sans-serif;letter-spacing:.02em;color:var(--br)}
+header.top h1{font-size:26px}
+header.top p{margin:0;font-size:13px;font-weight:500}
+.iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;flex:none}
+header.top .iconbtn{margin-left:auto;color:var(--br)}
+main{flex:1;padding:14px 16px 150px}
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:500}
+nav.tabs a[aria-current=page]{color:var(--acc);font-weight:700}
+.note{font-size:13px;color:var(--mut);margin:0}
+.banner{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--br)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:14px;border:0;background:var(--or);color:var(--br);font-weight:700;font-size:16px;width:100%;text-decoration:none}
+.btn.dark{background:var(--br);color:#fff}
+:root[data-theme=dark] .btn.dark{background:#FBEDE2;color:var(--br)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.dark{background:#FBEDE2;color:var(--br)}}
+.btn.ghost{background:transparent;border:1px dashed var(--line);color:var(--acc);min-height:44px;font-size:15px}
+.btn.danger{background:transparent;border:1px solid var(--line);color:var(--bad);min-height:44px;font-size:15px}
+.dock{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);width:100%;max-width:520px;padding:10px 16px;background:linear-gradient(transparent,var(--bg) 30%);z-index:4;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>span{font-size:14px;font-weight:600}
+input.in,select.in,textarea.in{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+textarea.in{padding:10px 12px;min-height:110px;font:13px/1.4 ui-monospace,monospace}
+.lbl{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<div id="shell">
+  <header class="top" id="hdr">
+    <div class="badge" aria-hidden="true">BRUNNA</div>
+    <div><h1 id="htitle">Mis recetas</h1><p id="hsub">Costos y precios de venta</p></div>
+    <button class="iconbtn" data-act="settings" aria-label="Copia de seguridad">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+    </button>
+  </header>
+  <main id="app"><p class="note">Cargando tus datos…</p></main>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#recetas" data-tab="recetas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>Recetas</a>
+    <a href="#ingredientes" data-tab="ingredientes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Ingredientes</a>
+    <a href="#historial" data-tab="historial"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Historial</a>
+  </nav>
+</div>
+
+<style>
+.card{display:block;width:100%;text-align:left;border:0;background:var(--soft);border-radius:16px;padding:14px 16px;margin-bottom:10px;color:var(--ink)}
+.card .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3{font-size:18px;font-weight:700}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--card);color:var(--acc);white-space:nowrap}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.trio small{display:block;font-size:12px;color:var(--mut)}
+.trio b{font-size:16px}
+.warn{margin-top:8px;font-size:13px;font-weight:600;color:var(--bad)}
+.empty{text-align:center;padding:36px 12px;color:var(--mut)}
+.empty h2{color:var(--ink);font-size:22px;margin-bottom:8px}
+.list .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:58px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;padding:8px 2px}
+.list .it .r{text-align:right}
+.list small{display:block;font-size:12px;color:var(--mut)}
+.up{color:var(--bad);font-weight:600}
+</style>
+
+<style>
+.ed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 6px}
+.back{display:flex;align-items:center;gap:4px;height:44px;border:0;background:transparent;color:var(--acc);font-weight:600;font-size:15px;padding:0}
+.status{font-size:12px;color:var(--mut)}
+input.title{font:700 24px Outfit,sans-serif;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:4px 0;min-height:48px;background:transparent;width:100%}
+.box{background:var(--soft);border-radius:16px;padding:14px;margin-top:14px}
+.yield{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.yield input{width:90px;text-align:center;font-weight:700}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 86px 74px 36px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.line .u{display:flex;align-items:center;gap:4px}
+.line .u input{padding:0 6px;text-align:right}
+.line .u span{font-size:13px;color:var(--mut);width:22px}
+.line .c{text-align:right;font-weight:700;font-size:15px}
+.line .x{width:36px;height:44px;border:0;background:transparent;color:var(--mut);font-size:20px}
+.xline{grid-template-columns:minmax(0,1fr) 110px 36px}
+.sum{background:var(--br);color:#fff;border-radius:16px;padding:14px 16px;margin-top:18px}
+:root[data-theme=dark] .sum{background:#3A1E10}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sum{background:#3A1E10}}
+.sum .r{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#F5DDCB}
+.sum .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0;margin:6px 0;border-block:1px solid #5A3A2C}
+.sum .t b{font:700 26px Outfit,sans-serif}
+.sum .u b{color:#FF8A42;font-size:18px}
+@media(max-width:380px){.line{grid-template-columns:minmax(0,1fr) 78px 64px 32px}}
+</style>
+
+<style>
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}
+.step button{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:26px;font-weight:700}
+.step input{width:110px;text-align:center;border:0;background:transparent;font:800 46px Outfit,sans-serif;color:var(--acc)}
+.tagcard{background:var(--or);color:var(--br);border-radius:18px;padding:18px 18px 14px;margin-top:16px;position:relative}
+.tagcard::before{content:"";position:absolute;top:16px;right:16px;width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--br)}
+.tagcard .big{font:800 clamp(40px,13vw,56px)/1 Outfit,sans-serif;margin:6px 0 10px}
+.tagcard .r{display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid rgba(47,13,0,.35);font-size:15px}
+.tagcard .r+.r{border-top:0;padding-top:4px}
+.chart{display:grid;gap:8px;align-items:end;height:160px;border-bottom:1px solid var(--line);margin-top:8px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;font-weight:600}
+.bar i{display:block;width:100%;border-radius:6px 6px 0 0;background:light-dark(#F5C9A8,#6B3B20)}
+.bar.now i{background:var(--or)}
+.xlab{display:grid;gap:8px;font-size:11px;color:var(--mut);text-align:center;margin-top:4px}
+.alert{border:1px solid var(--or);background:var(--soft);border-radius:16px;padding:14px;margin-bottom:16px}
+.alert b.h{display:block;color:var(--acc);margin-bottom:4px}
+table.h{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+table.h th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:6px 4px;font-weight:600}
+table.h th:first-child,table.h td:first-child{text-align:left}
+table.h td{padding:10px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+</style>
+
+<style>
+#sheet{position:fixed;inset:0;background:rgba(23,10,4,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheet.open{display:flex}
+#sheet .pan{width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+#sheet h2{font-size:22px;margin-bottom:14px}
+#sheet .acts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.calc{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:14px}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--br);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="pan" id="pan"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const MODES={porcion:['Por porción','porción','porciones'],unidad:['Por unidad','unidad','unidades'],docena:['Por docena','docena','docenas'],kilo:['Por kilo','kg','kg'],entera:['Entera','entera','enteras']};
+const CATS={dulce:'Dulce',salado:'Salado / eventos'};
+const UNITS={kg:{name:'Por peso',per:'por kg',q:'g',f:1000,def:1000},l:{name:'Por volumen',per:'por litro',q:'ml',f:1000,def:1000},u:{name:'Por unidad',per:'por unidad',q:'u',f:1,def:1}};
+const COLLS=['ing','rec','hist'];
+const LKEY='brunna-costos-v1';
+const S={ing:{},rec:{},hist:{},mode:'loading',tab:'recetas',sub:null,cat:'all',q:'',histRec:null};
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(n||0).toLocaleString('es-AR');
+const fmtN=n=>(Math.round((n||0)*100)/100).toLocaleString('es-AR');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function num(v){let s=String(v??'').trim().replace(/\s|\$/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const x=parseFloat(s);return isFinite(x)&&x>=0?x:0}
+function today(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const dmy=s=>{if(!s)return '—';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y.slice(2)};
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sortBy=(arr,k)=>arr.sort((a,b)=>String(a[k]||'').localeCompare(String(b[k]||''),'es'));
+
+/* ---------- cálculos ---------- */
+function lineCost(l){const i=S.ing[l.ing];if(!i)return 0;return (num(l.qty)/UNITS[i.unit].f)*(i.price||0)}
+function costs(r){const ing=(r.items||[]).reduce((a,l)=>a+lineCost(l),0);const ext=(r.extras||[]).reduce((a,e)=>a+num(e.cost),0);const total=ing+ext;const y=Math.max(num(r.yield),0)||1;return {ing,ext,total,unit:total/y,y}}
+const priceAt=(unitCost,m)=>Math.round(unitCost*(1+m/100)/10)*10;
+function lastHist(rid){return Object.values(S.hist).filter(h=>h.rec===rid).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]}
+function modeTxt(r,n){const m=MODES[r.mode]||MODES.porcion;return n===1?m[1]:m[2]}
+
+/* ---------- guardado ---------- */
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({ing:S.ing,rec:S.rec,hist:S.hist}));return true}catch(e){return false}}
+function loadLocal(){try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){return null}}
+const BKEY='brunna-backup-at';
+function persist(){if(saveLocal())status('Guardado');else{status('No se pudo guardar');toast('No se pudo guardar: revisá el espacio del teléfono')}}
+function status(t){const el=document.getElementById('st');if(el)el.textContent=t}
+function put(coll,o,delay){S[coll][o.id]=o;persist(coll,o.id,delay)}
+function del(coll,id){delete S[coll][id];persist(coll,id,0)}
+let tt;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+
+/* ---------- vistas ---------- */
+function setHeader(t,s){document.getElementById('htitle').textContent=t;document.getElementById('hsub').textContent=s}
+function modeBanner(){const n=Object.keys(S.rec).length+Object.keys(S.ing).length;if(!n)return '';let last=0;try{last=+localStorage.getItem(BKEY)||0}catch(e){}const days=(Date.now()-last)/864e5;if(days<14)return '';return '<div class="banner"><span>'+(last?'Hace '+Math.floor(days)+' días que no hacés una copia de seguridad.':'Todavía no hiciste una copia de seguridad.')+' Guardala en WhatsApp o en tu correo por si cambiás de teléfono.</span><button class="chip" data-act="settings">Hacer copia</button></div>'}
+
+function vRecetas(){setHeader('Mis recetas','Costos y precios de venta');
+  let rs=sortBy(Object.values(S.rec),'name');if(S.cat!=='all')rs=rs.filter(r=>r.cat===S.cat);
+  const chips='<div class="chips" style="margin-bottom:12px">'+[['all','Todas'],['dulce','Dulce'],['salado','Salado / eventos']].map(([k,t])=>'<button class="chip" data-cat="'+k+'" aria-pressed="'+(S.cat===k)+'">'+t+'</button>').join('')+'</div>';
+  let body;
+  if(!Object.keys(S.rec).length){body=Object.keys(S.ing).length?'<div class="empty"><h2>Todavía no hay recetas</h2><p>Creá la primera: elegís los ingredientes, cuánto usás y la app calcula el costo.</p></div>':'<div class="empty"><h2>¡Arranquemos!</h2><p>Primero cargá los ingredientes que comprás con su precio. Después armás las recetas con ellos.</p><a class="btn" href="#ingredientes" style="margin-top:14px">Cargar ingredientes</a></div>'}
+  else if(!rs.length){body='<p class="empty">No hay recetas en esta categoría.</p>'}
+  else body=rs.map(r=>{const c=costs(r);const h=lastHist(r.id);const m=num(r.margin??80);const sug=priceAt(c.unit,m);const price=h?h.unitPrice:sug;const rise=h&&h.unitCost>0?(c.unit/h.unitCost-1)*100:0;
+    return '<button class="card" data-open="'+esc(r.id)+'"><div class="row1"><h3>'+esc(r.name||'Sin nombre')+'</h3><span class="tag">'+esc((MODES[r.mode]||MODES.porcion)[0])+'</span></div><div class="trio"><div><small>Costo</small><b class="money">'+money(c.unit)+'</b></div><div><small>'+(h?'Precio de venta':'Precio sugerido')+'</small><b class="money" style="color:var(--acc)">'+money(price)+'</b></div><div><small>Ganancia</small><b>'+(h?Math.round(h.margin):Math.round(m))+'%</b></div></div>'+(rise>=2?'<div class="warn">El costo subió '+Math.round(rise)+'% desde tu último precio</div>':'')+'</button>'}).join('');
+  app.innerHTML=modeBanner()+chips+body+'<div class="dock"><button class="btn" data-act="newrec">+ Nueva receta</button></div>'}
+
+function vIngredientes(){setHeader('Mis ingredientes','El precio se carga una vez y sirve para todas las recetas');
+  const q=S.q.toLowerCase();const list=sortBy(Object.values(S.ing),'name').filter(i=>!q||String(i.name).toLowerCase().includes(q));
+  let body;
+  if(!Object.keys(S.ing).length)body='<div class="empty"><h2>Sin ingredientes todavía</h2><p>Agregá lo que comprás: harina, manteca, huevos, carne… con lo que pagaste. La app saca el precio por kilo, litro o unidad.</p></div>';
+  else body='<div class="list">'+list.map(i=>{const hs=i.hist||[];const prev=hs.length>1?hs[hs.length-2].p:0;const ch=prev?(i.price/prev-1)*100:0;
+    return '<button class="it" data-ing="'+esc(i.id)+'"><span><b style="font-weight:600">'+esc(i.name)+'</b><small>Actualizado '+dmy(i.date)+(Math.abs(ch)>=1?' · <span class="'+(ch>0?'up':'')+'">'+(ch>0?'+':'')+Math.round(ch)+'%</span>':'')+'</small></span><span class="r"><b class="money">'+money(i.price)+'</b><small>'+UNITS[i.unit].per+'</small></span></button>'}).join('')+'</div>'+(list.length?'':'<p class="empty">Nada coincide con la búsqueda.</p>');
+  app.innerHTML=modeBanner()+'<input class="in" type="search" id="q" placeholder="Buscar ingrediente" aria-label="Buscar ingrediente" value="'+esc(S.q)+'" style="margin-bottom:8px">'+body+'<div class="dock"><button class="btn" data-act="newing">+ Agregar ingrediente</button></div>'}
+
+function vReceta(r){setHeader(r.name||'Receta','Ingredientes y costo de producción');
+  const c=costs(r);const ings=sortBy(Object.values(S.ing),'name');
+  const opts=sel=>'<option value="">Elegí…</option>'+ings.map(i=>'<option value="'+esc(i.id)+'"'+(i.id===sel?' selected':'')+'>'+esc(i.name)+'</option>').join('');
+  const lines=(r.items||[]).map((l,ix)=>{const i=S.ing[l.ing];return '<div class="line"><select class="in" data-row="'+ix+'" data-k="ing" aria-label="Ingrediente">'+opts(l.ing)+'</select><span class="u"><input class="in" inputmode="decimal" data-row="'+ix+'" data-k="qty" value="'+esc(l.qty)+'" aria-label="Cantidad"><span>'+(i?UNITS[i.unit].q:'')+'</span></span><span class="c money" data-lc="'+ix+'">'+money(lineCost(l))+'</span><button class="x" data-act="rmrow" data-ix="'+ix+'" aria-label="Quitar ingrediente">×</button></div>'}).join('');
+  const extras=(r.extras||[]).map((e,ix)=>'<div class="line xline"><input class="in" data-ex="'+ix+'" data-k="name" value="'+esc(e.name)+'" placeholder="Ej: caja, gas, luz" aria-label="Concepto"><input class="in" inputmode="decimal" data-ex="'+ix+'" data-k="cost" value="'+esc(e.cost)+'" placeholder="$" aria-label="Monto" style="text-align:right"><button class="x" data-act="rmex" data-ix="'+ix+'" aria-label="Quitar costo">×</button></div>').join('');
+  app.innerHTML='<div class="ed-top"><button class="back" data-act="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Recetas</button><span class="status" id="st"></span><button class="iconbtn" data-act="delrec" aria-label="Borrar receta" style="color:var(--mut)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>'
+  +'<input class="in title" data-f="name" value="'+esc(r.name)+'" placeholder="Nombre de la receta" aria-label="Nombre de la receta">'
+  +'<div class="chips" style="margin-top:12px">'+Object.entries(CATS).map(([k,t])=>'<button class="chip" data-setcat="'+k+'" aria-pressed="'+(r.cat===k)+'">'+t+'</button>').join('')+'</div>'
+  +'<div class="box"><b style="font-size:15px">¿Cómo lo vendés?</b><div class="chips" style="margin-top:10px">'+Object.entries(MODES).map(([k,m])=>'<button class="chip" data-mode="'+k+'" aria-pressed="'+(r.mode===k)+'">'+m[0]+'</button>').join('')+'</div>'
+  +'<div class="yield"><label for="yld" style="font-size:15px">Esta receta rinde</label><span style="display:flex;align-items:center;gap:8px"><input class="in" id="yld" inputmode="decimal" data-f="yield" value="'+esc(r.yield)+'"><span id="yu">'+esc(modeTxt(r,num(r.yield)))+'</span></span></div></div>'
+  +'<div class="lbl">Ingredientes</div>'+(ings.length?'':'<p class="note">Todavía no cargaste ingredientes. Creá uno acá abajo.</p>')+lines
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'+(ings.length?'<button class="btn ghost" data-act="addrow">+ Ingrediente</button>':'')+'<button class="btn ghost" data-act="newing-rec"'+(ings.length?'':' style="grid-column:1/-1"')+'>+ Crear ingrediente</button></div>'
+  +'<div class="lbl">Otros costos de la producción</div><p class="note" style="margin-bottom:4px">Caja, packaging, gas, luz, delivery… todo lo que gastás en esta tanda.</p>'+extras
+  +'<button class="btn ghost" data-act="addex" style="margin-top:10px">+ Otro costo</button>'
+  +'<div class="sum"><div class="r"><span>Ingredientes</span><span class="money" id="s-ing">'+money(c.ing)+'</span></div><div class="r"><span>Otros costos</span><span class="money" id="s-ext">'+money(c.ext)+'</span></div><div class="t"><span>Costo total producción</span><b class="money" id="s-tot">'+money(c.total)+'</b></div><div class="r u"><span id="s-ul">Costo por '+esc(modeTxt(r,1))+'</span><b class="money" id="s-un">'+money(c.unit)+'</b></div></div>'
+  +'<div class="dock"><button class="btn" data-act="price">Calcular precio de venta →</button></div>'}
+
+function updCalc(r){const c=costs(r);(r.items||[]).forEach((l,ix)=>{const el=app.querySelector('[data-lc="'+ix+'"]');if(el)el.textContent=money(lineCost(l))});
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};set('s-ing',money(c.ing));set('s-ext',money(c.ext));set('s-tot',money(c.total));set('s-un',money(c.unit));set('s-ul','Costo por '+modeTxt(r,1));set('yu',modeTxt(r,num(r.yield)));setHeader(r.name||'Receta','Ingredientes y costo de producción')}
+
+function vPrecio(r){const c=costs(r);const m=num(r.margin??80);setHeader('Precio de venta',r.name||'');
+  app.innerHTML='<div class="ed-top"><button class="back" data-act="backrec"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'+esc(r.name||'Receta')+'</button><span class="status" id="st"></span></div>'
+  +'<div class="box" style="margin-top:0;display:flex;justify-content:space-between;gap:12px"><div><small class="note">Costo por '+esc(modeTxt(r,1))+'</small><div style="font-size:20px;font-weight:700" class="money">'+money(c.unit)+'</div></div><div style="text-align:right"><small class="note">Producción ('+fmtN(c.y)+' '+esc(modeTxt(r,c.y))+')</small><div style="font-size:20px;font-weight:700" class="money">'+money(c.total)+'</div></div></div>'
+  +'<h2 style="font-size:18px;margin-top:18px">¿Cuánto querés ganar sobre el costo?</h2>'
+  +'<div class="step"><button data-act="m-" aria-label="Bajar 5%">−</button><span style="display:flex;align-items:baseline"><input id="mg" inputmode="decimal" value="'+fmtN(m)+'" aria-label="Porcentaje de ganancia"><b style="font:800 32px Outfit,sans-serif;color:var(--acc)">%</b></span><button data-act="m+" aria-label="Subir 5%">+</button></div>'
+  +'<div class="chips" style="justify-content:space-between">'+[30,50,80,100,150].map(v=>'<button class="chip" data-m="'+v+'" aria-pressed="'+(m===v)+'" style="flex:1">'+v+'%</button>').join('')+'</div>'
+  +'<div class="tagcard"><div style="font-weight:700">Precio por '+esc(modeTxt(r,1))+'</div><div class="big money" id="p-u"></div><div class="r"><span>Producción completa</span><b class="money" id="p-t"></b></div><div class="r"><span>Tu ganancia</span><b class="money" id="p-g"></b></div></div>'
+  +'<p class="note" style="margin-top:10px">Redondeado a los $10. Al guardar queda en el historial con la fecha y los precios de hoy.</p>'
+  +'<div class="dock"><button class="btn dark" data-act="saveprice">Guardar precio</button></div>';updPrice(r)}
+function updPrice(r){const c=costs(r);const m=num(r.margin??80);const u=priceAt(c.unit,m);const t=u*c.y;
+  document.getElementById('p-u').textContent=money(u);document.getElementById('p-t').textContent=money(t);document.getElementById('p-g').textContent=money(t-c.total);
+  app.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(num(b.dataset.m)===m)))}
+
+function vHistorial(){setHeader('Historial','Cómo cambian tus costos con el tiempo');
+  const rs=sortBy(Object.values(S.rec),'name');
+  if(!rs.length){app.innerHTML=modeBanner()+'<div class="empty"><h2>Sin historial</h2><p>Cada vez que guardás un precio de venta, queda registrado acá con la fecha.</p></div>';return}
+  if(!S.histRec||!S.rec[S.histRec])S.histRec=(rs.find(r=>lastHist(r.id))||rs[0]).id;
+  const r=S.rec[S.histRec];const c=costs(r);
+  const hs=Object.values(S.hist).filter(h=>h.rec===r.id).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  let html=modeBanner()+'<label class="field"><span>Receta</span><select class="in" id="hrec">'+rs.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===r.id?' selected':'')+'>'+esc(x.name||'Sin nombre')+'</option>').join('')+'</select></label>';
+  if(!hs.length){app.innerHTML=html+'<div class="empty"><p>Todavía no guardaste un precio para esta receta.</p><button class="btn" data-open-price="'+esc(r.id)+'">Calcular precio</button></div>';return}
+  const last=hs[hs.length-1];const rise=last.unitCost>0?(c.unit/last.unitCost-1)*100:0;
+  if(Math.abs(rise)>=2){const np=priceAt(c.unit,last.margin);
+    const ups=Object.entries(last.prices||{}).map(([id,p])=>{const i=S.ing[id];return i&&p?[i.name,(i.price/p-1)*100]:null}).filter(x=>x&&x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    html+='<div class="alert"><b class="h">'+(rise>0?'El costo subió ':'El costo bajó ')+Math.abs(Math.round(rise))+'% desde tu último precio</b><p style="margin:0;font-size:15px">Con '+Math.round(last.margin)+'% de ganancia, el precio por '+esc(modeTxt(r,1))+' pasa de <b class="money">'+money(last.unitPrice)+'</b> a <b class="money">'+money(np)+'</b>.'+(ups.length?' Lo que más subió: '+ups.map(u=>esc(u[0])+' (+'+Math.round(u[1])+'%)').join(', ')+'.':'')+'</p><button class="btn dark" data-open-price="'+esc(r.id)+'" style="margin-top:10px;min-height:44px;font-size:15px">Actualizar precio</button></div>'}
+  const pts=hs.slice(-6).map(h=>({l:(()=>{const [y,m,d]=h.date.split('-');return d+' '+MES[+m-1]})(),v:h.unitCost,now:false}));
+  if(Math.abs(rise)>=1)pts.push({l:'Hoy',v:c.unit,now:true});else pts[pts.length-1].now=true;
+  const max=Math.max(...pts.map(p=>p.v),1);const cols='grid-template-columns:repeat('+pts.length+',minmax(0,1fr))';
+  html+='<h2 style="font-size:17px;margin-top:4px">Costo por '+esc(modeTxt(r,1))+'</h2><div class="chart" style="'+cols+'">'+pts.map(p=>'<div class="bar'+(p.now?' now':'')+'"><span class="money">'+money(p.v)+'</span><i style="height:'+Math.max(4,Math.round(p.v/max*100))+'%"></i></div>').join('')+'</div><div class="xlab" style="'+cols+'">'+pts.map(p=>'<span>'+p.l+'</span>').join('')+'</div>';
+  html+='<table class="h"><thead><tr><th>Fecha</th><th>Costo</th><th>Venta</th><th>Gan.</th></tr></thead><tbody>'+hs.slice().reverse().map(h=>'<tr><td>'+dmy(h.date)+'</td><td class="money">'+money(h.unitCost)+'</td><td class="money"><b>'+money(h.unitPrice)+'</b></td><td>'+Math.round(h.margin)+'%</td></tr>').join('')+'</tbody></table>';
+  app.innerHTML=html}
+
+function render(){if(S.mode==='loading')return;
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(S.sub&&!S.rec[S.sub.id])S.sub=null;
+  if(S.sub)(S.sub.t==='price'?vPrecio:vReceta)(S.rec[S.sub.id]);
+  else ({recetas:vRecetas,ingredientes:vIngredientes,historial:vHistorial}[S.tab])()}
+function go(sub){S.sub=sub;render();window.scrollTo(0,0)}
+
+/* ---------- hojas ---------- */
+const sheet=document.getElementById('sheet'),pan=document.getElementById('pan');let sheetOk=null,lastFocus=null;
+function openSheet(html,onOk){lastFocus=document.activeElement;pan.innerHTML='';const box=document.createElement('div');box.innerHTML=html;pan.appendChild(box);sheet.classList.add('open');sheetOk=onOk;const f=box.querySelector('input,select,textarea,button');if(f)f.focus();return box}
+function closeSheet(){sheet.classList.remove('open');pan.innerHTML='';sheetOk=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function confirmSheet(title,text,okTxt,fn){openSheet('<h2 id="sheet-title">'+esc(title)+'</h2><p>'+text+'</p><div class="acts"><button class="btn dark" data-sh="ok">'+esc(okTxt)+'</button><button class="btn ghost" data-sh="cancel">Cancelar</button></div>',fn)}
+
+function ingSheet(id,after){const i=id?S.ing[id]:{unit:'kg'};let unit=i.unit;let B;
+  const draw=()=>{const U=UNITS[unit];pan.querySelector('#pq-u').textContent=U.q;pan.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===unit)));calc()};
+  const calc=()=>{const U=UNITS[unit];const paid=num(pan.querySelector('#pp').value),q=num(pan.querySelector('#pq').value);pan.querySelector('#pc').textContent=q>0&&paid>0?'= '+money(paid/q*U.f)+' '+U.per:'Completá lo que pagaste y la cantidad'};
+  B=openSheet('<h2 id="sheet-title">'+(id?'Editar ingrediente':'Nuevo ingrediente')+'</h2><label class="field"><span>Nombre</span><input class="in" id="nm" value="'+esc(i.name||'')+'" placeholder="Ej: Harina 0000"></label>'
+   +'<div class="field"><span>¿Cómo lo comprás?</span><div class="chips">'+Object.entries(UNITS).map(([k,u])=>'<button type="button" class="chip" data-unit="'+k+'">'+u.name+'</button>').join('')+'</div></div>'
+   +'<div class="field"><span>Último precio que pagaste</span><div class="pay"><label><small class="note">Pagué $</small><input class="in" id="pp" inputmode="decimal" value="'+(id?esc(fmtN(i.paid??i.price)):'')+'"></label><label><small class="note">por (<span id="pq-u"></span>)</small><input class="in" id="pq" inputmode="decimal" value="'+esc(fmtN(id?(i.pq??UNITS[unit].def):UNITS[unit].def))+'"></label></div></div>'
+   +'<div class="calc" id="pc"></div><div class="acts"><button class="btn" data-sh="ok">Guardar</button>'+(id?'<button class="btn danger" data-sh="del">Borrar ingrediente</button>':'')+'<button class="btn ghost" data-sh="cancel">Cancelar</button></div>',
+   act=>{if(act==='del'){const used=Object.values(S.rec).filter(r=>(r.items||[]).some(l=>l.ing===id));if(used.length){toast('Se usa en: '+used.map(r=>r.name).join(', ')+'. Quitalo de esas recetas primero.');return false}del('ing',id);toast('Ingrediente borrado');return true}
+     const name=pan.querySelector('#nm').value.trim();const paid=num(pan.querySelector('#pp').value),q=num(pan.querySelector('#pq').value);
+     if(!name){pan.querySelector('#nm').focus();return false}if(!(paid>0&&q>0)){toast('Falta el precio o la cantidad');return false}
+     const price=paid/q*UNITS[unit].f;const o=id?clone(i):{id:uid(),hist:[]};const changed=!id||Math.abs((o.price||0)-price)>0.009||o.unit!==unit;
+     Object.assign(o,{name,unit,price,paid,pq:q});if(changed){o.date=today();o.hist=(o.hist||[]).filter(h=>h.d!==o.date).concat([{d:o.date,p:price}]).slice(-24)}
+     put('ing',o);toast('Ingrediente guardado');if(after)after(o.id);return true});
+  B.addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(b){if(!id||!i.pq)pan.querySelector('#pq').value=fmtN(UNITS[b.dataset.unit].def);unit=b.dataset.unit;draw()}});
+  B.addEventListener('input',calc);draw()}
+
+function backupData(){return {app:'brunna-costos',v:1,fecha:today(),ing:S.ing,rec:S.rec,hist:S.hist}}
+function markBackup(){try{localStorage.setItem(BKEY,String(Date.now()))}catch(e){}}
+async function shareBackup(){const t=JSON.stringify(backupData());const name='Brunna-copia-'+today()+'.json';
+  try{const f=new File([t],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de seguridad Brunna'});markBackup();toast('Copia enviada');return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);markBackup();toast('Copia descargada')}
+function askRestore(d){if(!d||d.app!=='brunna-costos'){toast('Ese archivo no es una copia de Brunna');return}
+  confirmSheet('¿Restaurar la copia?','Se reemplazan los datos actuales por los de la copia del '+esc(dmy(d.fecha))+'.','Sí, restaurar',()=>{restore(d);return true})}
+function settingsSheet(){let last=0;try{last=+localStorage.getItem(BKEY)||0}catch(e){}
+  const n=[Object.keys(S.ing).length,Object.keys(S.rec).length,Object.keys(S.hist).length];
+  const B=openSheet('<h2 id="sheet-title">Copia de seguridad</h2><p style="margin-top:0">Tus datos se guardan <b>en este teléfono</b>. Si cambiás de teléfono o borrás los datos del navegador, los recuperás con una copia de seguridad.</p><p class="note">'+n[0]+' ingredientes · '+n[1]+' recetas · '+n[2]+' precios guardados · Última copia: '+(last?esc(dmy(today(new Date(last)))):'nunca')+'</p>'
+   +'<div class="acts"><button class="btn" data-sh="share">Guardar copia (WhatsApp, mail, Drive…)</button><button class="btn ghost" data-sh="copy">Copiar como texto</button></div><textarea class="in" id="bk" readonly aria-label="Copia de seguridad" style="margin-top:8px;display:none"></textarea>'
+   +'<div class="lbl">Recuperar una copia</div><label class="btn dark" style="cursor:pointer">Elegir archivo de copia<input type="file" id="rf" accept=".json,application/json,text/plain" style="display:none"></label>'
+   +'<details style="margin-top:10px"><summary class="note" style="cursor:pointer;min-height:32px">O pegar el texto de una copia</summary><textarea class="in" id="rs" placeholder="Pegá acá el texto" aria-label="Pegar copia de seguridad" style="margin-top:8px"></textarea><button class="btn ghost" data-sh="restore" style="margin-top:8px">Recuperar desde el texto</button></details>'
+   +'<div class="acts"><button class="btn ghost" data-sh="cancel">Cerrar</button></div>',
+   act=>{if(act==='share'){shareBackup();return false}
+     if(act==='copy'){const t=JSON.stringify(backupData());const ta=pan.querySelector('#bk');ta.value=t;ta.style.display='block';
+       try{navigator.clipboard.writeText(t).then(()=>{markBackup();toast('Copiada: pegala en WhatsApp o en una nota')},()=>{ta.select();toast('Seleccioná el texto y copialo')})}catch(x){ta.select();toast('Seleccioná el texto y copialo')}return false}
+     if(act==='restore'){let d;try{d=JSON.parse(pan.querySelector('#rs').value)}catch(e){toast('Ese texto no es una copia válida');return false}askRestore(d);return false}});
+  B.querySelector('#rf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){toast('Ese archivo no es una copia válida');return}askRestore(d)})})}
+async function restore(d){const clean=o=>o&&typeof o==='object'?o:{};const nx={ing:clean(d.ing),rec:clean(d.rec),hist:clean(d.hist)};
+  for(const c of COLLS){for(const id of Object.keys(S[c]))if(!nx[c][id]){delete S[c][id];persist(c,id)}for(const [id,o] of Object.entries(nx[c])){if(o&&typeof o==='object'){o.id=id;S[c][id]=o}}}persist()
+  toast('Copia restaurada');S.sub=null;render()}
+
+/* ---------- eventos ---------- */
+sheet.addEventListener('click',e=>{if(e.target===sheet){closeSheet();return}const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;if(a==='cancel'){closeSheet();return}
+  const fn=sheetOk;const r=fn?fn(a):true;if(r!==false&&pan.contains(b)&&sheetOk===fn){closeSheet();render()}else if(r!==false)render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
+document.getElementById('hdr').addEventListener('click',e=>{if(e.target.closest('[data-act=settings]'))settingsSheet()});
+function cur(){return S.sub?S.rec[S.sub.id]:null}
+app.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;const r=cur();
+  if(d.open){go({t:'rec',id:d.open});return}
+  if(d.openPrice){S.tab='recetas';go({t:'price',id:d.openPrice});return}
+  if(d.ing){ingSheet(d.ing);return}
+  if(d.cat){S.cat=d.cat;render();return}
+  if(d.setcat&&r){r.cat=d.setcat;put('rec',r,600);render();return}
+  if(d.mode&&r){r.mode=d.mode;put('rec',r,600);render();return}
+  if(d.m&&r){r.margin=num(d.m);document.getElementById('mg').value=fmtN(r.margin);put('rec',r,800);updPrice(r);return}
+  switch(d.act){
+    case 'settings':settingsSheet();break;
+    case 'newing':ingSheet(null);break;
+    case 'newing-rec':ingSheet(null,nid=>{const rr=cur();if(rr){rr.items=(rr.items||[]).concat([{ing:nid,qty:''}]);put('rec',rr,600)}});break;
+    case 'newrec':openSheet('<h2 id="sheet-title">Nueva receta</h2><label class="field"><span>Nombre</span><input class="in" id="nr" placeholder="Ej: Empanadas de carne"></label><div class="acts"><button class="btn" data-sh="ok">Crear</button><button class="btn ghost" data-sh="cancel">Cancelar</button></div>',()=>{const n=pan.querySelector('#nr').value.trim();if(!n){pan.querySelector('#nr').focus();return false}const o={id:uid(),name:n,cat:'dulce',mode:'porcion',yield:'1',margin:80,items:[],extras:[],created:today()};put('rec',o);S.sub={t:'rec',id:o.id};return true});break;
+    case 'home':S.tab='recetas';if(location.hash!=='#recetas')location.hash='recetas';else go(null);break;
+    case 'backrec':go({t:'rec',id:S.sub.id});break;
+    case 'delrec':confirmSheet('¿Borrar "'+(r.name||'receta')+'"?','Se borra la receta y su historial de precios. No se puede deshacer.','Borrar',()=>{for(const h of Object.values(S.hist))if(h.rec===r.id)del('hist',h.id);del('rec',r.id);S.sub=null;toast('Receta borrada');return true});break;
+    case 'addrow':r.items=(r.items||[]).concat([{ing:'',qty:''}]);put('rec',r,600);render();break;
+    case 'rmrow':r.items.splice(+d.ix,1);put('rec',r,600);render();break;
+    case 'addex':r.extras=(r.extras||[]).concat([{name:'',cost:''}]);put('rec',r,600);render();break;
+    case 'rmex':r.extras.splice(+d.ix,1);put('rec',r,600);render();break;
+    case 'price':if(!(r.items||[]).length&&!(r.extras||[]).length){toast('Primero cargá los ingredientes');break}go({t:'price',id:r.id});break;
+    case 'm+':case 'm-':r.margin=Math.max(0,Math.min(1000,num(r.margin??80)+(d.act==='m+'?5:-5)));document.getElementById('mg').value=fmtN(r.margin);put('rec',r,800);updPrice(r);break;
+    case 'saveprice':{const c=costs(r);const m=num(r.margin??80);const prices={};(r.items||[]).forEach(l=>{if(S.ing[l.ing])prices[l.ing]=S.ing[l.ing].price});
+      const h={id:uid(),rec:r.id,date:today(),ts:Date.now(),cost:c.total,unitCost:c.unit,unitPrice:priceAt(c.unit,m),margin:m,mode:r.mode,yield:c.y,prices};
+      put('hist',h);put('rec',r);toast('Precio guardado en el historial');S.histRec=r.id;S.sub=null;S.tab='historial';if(location.hash!=='#historial')location.hash='historial';render();window.scrollTo(0,0);break}
+  }});
+app.addEventListener('input',e=>{const t=e.target;const r=cur();
+  if(t.id==='q'){S.q=t.value;const pos=t.selectionStart;vIngredientes();const q=document.getElementById('q');q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}return}
+  if(!r)return;
+  if(t.id==='mg'){r.margin=num(t.value);put('rec',r,900);updPrice(r);return}
+  if(t.dataset.f){r[t.dataset.f]=t.value;put('rec',r,900);updCalc(r);return}
+  if(t.dataset.row!=null&&t.dataset.k==='qty'){r.items[+t.dataset.row].qty=t.value;put('rec',r,900);updCalc(r);return}
+  if(t.dataset.ex!=null){r.extras[+t.dataset.ex][t.dataset.k]=t.value;put('rec',r,900);updCalc(r)}});
+app.addEventListener('change',e=>{const t=e.target;const r=cur();
+  if(t.id==='hrec'){S.histRec=t.value;render();return}
+  if(r&&t.dataset.row!=null&&t.dataset.k==='ing'){r.items[+t.dataset.row].ing=t.value;put('rec',r,600);render()}});
+function route(){const h=location.hash.slice(1);S.tab=['recetas','ingredientes','historial'].includes(h)?h:'recetas';S.sub=null;render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+/* ---------- arranque ---------- */
+function useLocal(){const d=loadLocal()||{};for(const c of COLLS)S[c]=d[c]&&typeof d[c]==='object'?d[c]:{};S.mode='local'}
+function boot(){const h=location.hash.slice(1);S.tab=['recetas','ingredientes','historial'].includes(h)?h:'recetas';useLocal();render();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+boot();
+}
+</script>
+</body>
+</html>
