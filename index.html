@@ -42,7 +42,7 @@ header.top p{margin:0;font-size:13px;font-weight:500}
 .iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;flex:none}
 header.top .iconbtn{margin-left:auto;color:var(--br)}
 main{flex:1;padding:14px 16px 150px}
-nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:500}
 nav.tabs a[aria-current=page]{color:var(--acc);font-weight:700}
 .note{font-size:13px;color:var(--mut);margin:0}
@@ -76,6 +76,7 @@ textarea.in{padding:10px 12px;min-height:110px;font:13px/1.4 ui-monospace,monosp
   <nav class="tabs" aria-label="Secciones">
     <a href="#recetas" data-tab="recetas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>Recetas</a>
     <a href="#ingredientes" data-tab="ingredientes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Ingredientes</a>
+    <a href="#precios" data-tab="precios"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Precios</a>
     <a href="#historial" data-tab="historial"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Historial</a>
   </nav>
 </div>
@@ -156,6 +157,19 @@ table.h td{padding:10px 4px;border-top:1px solid var(--line);text-align:right;wh
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--br);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.on{opacity:1}
 </style>
+<style>
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.phead b{display:block;font:700 18px Outfit,sans-serif}.phead small{font-size:13px;color:var(--mut)}
+.pcard{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pcard.off{opacity:.55}
+.pimg{width:104px;height:104px;border-radius:14px;border:1px dashed var(--line);background:var(--soft);padding:0;overflow:hidden;display:grid;place-items:center;color:var(--acc);font-weight:600;font-size:14px}
+.pimg img,.lphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.pbody b{font:700 17px Outfit,sans-serif}.pbody p{margin:2px 0 4px;font-size:14px;line-height:1.35;color:var(--mut)}
+.pp span{font:800 22px Outfit,sans-serif;color:var(--acc)}.pp small{font-size:13px;color:var(--mut)}
+.pact{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pact .chip{height:34px;padding:0 10px;font-size:13px}
+.lphoto{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--card);display:grid;place-items:center;color:var(--mut);font-size:14px;border:1px dashed var(--line)}
+nav.tabs a{font-size:11px}
+</style>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="pan" id="pan"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -166,7 +180,7 @@ const CATS={dulce:'Dulce',salado:'Salado / eventos'};
 const UNITS={kg:{name:'Por peso',per:'por kg',q:'g',f:1000,def:1000},l:{name:'Por volumen',per:'por litro',q:'ml',f:1000,def:1000},u:{name:'Por unidad',per:'por unidad',q:'u',f:1,def:1}};
 const COLLS=['ing','rec','hist'];
 const LKEY='brunna-costos-v1';
-const S={ing:{},rec:{},hist:{},mode:'loading',tab:'recetas',sub:null,cat:'all',q:'',histRec:null};
+const S={cfg:null,ing:{},rec:{},hist:{},mode:'loading',tab:'recetas',sub:null,cat:'all',q:'',histRec:null};
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Math.round(n||0).toLocaleString('es-AR');
@@ -187,7 +201,7 @@ function lastHist(rid){return Object.values(S.hist).filter(h=>h.rec===rid).sort(
 function modeTxt(r,n){const m=MODES[r.mode]||MODES.porcion;return n===1?m[1]:m[2]}
 
 /* ---------- guardado ---------- */
-function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({ing:S.ing,rec:S.rec,hist:S.hist}));return true}catch(e){return false}}
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({cfg:S.cfg,ing:S.ing,rec:S.rec,hist:S.hist}));return true}catch(e){return false}}
 function loadLocal(){try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){return null}}
 const BKEY='brunna-backup-at';
 function persist(){if(saveLocal())status('Guardado');else{status('No se pudo guardar');toast('No se pudo guardar: revisá el espacio del teléfono')}}
@@ -233,6 +247,7 @@ function vReceta(r){setHeader(r.name||'Receta','Ingredientes y costo de producci
   +'<div class="lbl">Otros costos de la producción</div><p class="note" style="margin-bottom:4px">Caja, packaging, gas, luz, delivery… todo lo que gastás en esta tanda.</p>'+extras
   +'<button class="btn ghost" data-act="addex" style="margin-top:10px">+ Otro costo</button>'
   +'<div class="sum"><div class="r"><span>Ingredientes</span><span class="money" id="s-ing">'+money(c.ing)+'</span></div><div class="r"><span>Otros costos</span><span class="money" id="s-ext">'+money(c.ext)+'</span></div><div class="t"><span>Costo total producción</span><b class="money" id="s-tot">'+money(c.total)+'</b></div><div class="r u"><span id="s-ul">Costo por '+esc(modeTxt(r,1))+'</span><b class="money" id="s-un">'+money(c.unit)+'</b></div></div>'
+  +listSection(r)
   +'<div class="dock"><button class="btn" data-act="price">Calcular precio de venta →</button></div>'}
 
 function updCalc(r){const c=costs(r);(r.items||[]).forEach((l,ix)=>{const el=app.querySelector('[data-lc="'+ix+'"]');if(el)el.textContent=money(lineCost(l))});
@@ -274,7 +289,7 @@ function render(){if(S.mode==='loading')return;
   document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(S.sub&&!S.rec[S.sub.id])S.sub=null;
   if(S.sub)(S.sub.t==='price'?vPrecio:vReceta)(S.rec[S.sub.id]);
-  else ({recetas:vRecetas,ingredientes:vIngredientes,historial:vHistorial}[S.tab])()}
+  else ({recetas:vRecetas,ingredientes:vIngredientes,precios:vPrecios,historial:vHistorial}[S.tab])()}
 function go(sub){S.sub=sub;render();window.scrollTo(0,0)}
 
 /* ---------- hojas ---------- */
@@ -299,7 +314,7 @@ function ingSheet(id,after){const i=id?S.ing[id]:{unit:'kg'};let unit=i.unit;let
   B.addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(b){if(!id||!i.pq)pan.querySelector('#pq').value=fmtN(UNITS[b.dataset.unit].def);unit=b.dataset.unit;draw()}});
   B.addEventListener('input',calc);draw()}
 
-function backupData(){return {app:'brunna-costos',v:1,fecha:today(),ing:S.ing,rec:S.rec,hist:S.hist}}
+function backupData(){return {app:'brunna-costos',v:1,fecha:today(),cfg:S.cfg,ing:S.ing,rec:S.rec,hist:S.hist}}
 function markBackup(){try{localStorage.setItem(BKEY,String(Date.now()))}catch(e){}}
 async function shareBackup(){const t=JSON.stringify(backupData());const name='Brunna-copia-'+today()+'.json';
   try{const f=new File([t],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de seguridad Brunna'});markBackup();toast('Copia enviada');return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -320,7 +335,50 @@ function settingsSheet(){let last=0;try{last=+localStorage.getItem(BKEY)||0}catc
   B.querySelector('#rf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){toast('Ese archivo no es una copia válida');return}askRestore(d)})})}
 async function restore(d){const clean=o=>o&&typeof o==='object'?o:{};const nx={ing:clean(d.ing),rec:clean(d.rec),hist:clean(d.hist)};
   for(const c of COLLS){for(const id of Object.keys(S[c]))if(!nx[c][id]){delete S[c][id];persist(c,id)}for(const [id,o] of Object.entries(nx[c])){if(o&&typeof o==='object'){o.id=id;S[c][id]=o}}}persist()
-  toast('Copia restaurada');S.sub=null;render()}
+  if(d.cfg&&typeof d.cfg==='object')S.cfg=d.cfg;saveLocal();toast('Copia restaurada');S.sub=null;render()}
+
+/* ---------- lista de precios ---------- */
+const PER={porcion:'la porción',unidad:'c/u',docena:'la docena',kilo:'el kilo',entera:'entera'};
+function pubPrice(r){const h=lastHist(r.id);return h?{p:h.unitPrice,saved:true}:{p:priceAt(costs(r).unit,num(r.margin??80)),saved:false}}
+function cfg(){return Object.assign({name:'Brunna delicias',ig:'@brunna.delicias',wa:''},S.cfg||{})}
+function readPhoto(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const M=720;const sc=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.72))};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+function listed(){return sortBy(Object.values(S.rec).filter(r=>r.show!==false),'name')}
+function vPrecios(){setHeader('Lista de precios','Lo que ven tus clientes');const C=cfg();
+  const all=sortBy(Object.values(S.rec),'name');const on=all.filter(r=>r.show!==false),off=all.filter(r=>r.show===false);
+  if(!all.length){app.innerHTML='<div class="empty"><h2>Tu lista está vacía</h2><p>Cuando armes recetas y guardes su precio, aparecen acá con foto y descripción para mandar a tus clientes.</p><a class="btn" href="#recetas" style="margin-top:14px">Ir a recetas</a></div>';return}
+  const card=r=>{const pp=pubPrice(r);return '<div class="pcard'+(r.show===false?' off':'')+'"><button class="pimg" data-open="'+esc(r.id)+'" aria-label="Editar '+esc(r.name)+'">'+(r.photo?'<img alt="" src="'+esc(r.photo)+'">':'<span>+ Foto</span>')+'</button><div class="pbody"><b>'+esc(r.name||'Sin nombre')+'</b>'+(r.desc?'<p>'+esc(r.desc)+'</p>':'<p class="note">Sin descripción</p>')+'<div class="pp"><span class="money">'+money(pp.p)+'</span> <small>'+esc(PER[r.mode]||'')+'</small></div>'+(pp.saved?'':'<small class="note">Precio sugerido: guardalo en la receta</small>')+'<div class="pact"><button class="chip" data-open="'+esc(r.id)+'">Editar</button><button class="chip" data-act="shareone" data-id="'+esc(r.id)+'">Compartir</button><button class="chip" data-act="toggleshow" data-id="'+esc(r.id)+'">'+(r.show===false?'Mostrar':'Ocultar')+'</button></div></div></div>'};
+  app.innerHTML='<div class="phead"><div><b>'+esc(C.name)+'</b><small>'+esc([C.ig,C.wa?'WhatsApp '+C.wa:''].filter(Boolean).join(' · '))+'</small></div><button class="chip" data-act="cfg">Editar datos</button></div>'
+   +(on.length?on.map(card).join(''):'<p class="note">No hay productos visibles en la lista.</p>')
+   +(off.length?'<div class="lbl">Ocultos en la lista</div>'+off.map(card).join(''):'')
+   +'<div class="dock" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-act="sharelist">Enviar imagen</button><button class="btn dark" data-act="sharetext">Enviar texto</button></div>'}
+function listText(){const C=cfg();const L=listed();return '*'+C.name+'* 🧁\nLista de precios · '+dmy(today())+'\n\n'+L.map(r=>'• *'+r.name+'*: '+money(pubPrice(r).p)+' '+(PER[r.mode]||'')+(r.desc?'\n   _'+r.desc.replace(/\s*\n\s*/g,' ')+'_':'')).join('\n')+'\n\n'+(C.wa?'Pedidos por WhatsApp '+C.wa+(C.ig?' · Instagram '+C.ig:''):(C.ig?'Pedidos por Instagram '+C.ig:'Hacé tu pedido'))}
+function loadImg(src){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
+function wrap(x,t,w,max){const words=String(t||'').split(/\s+/).filter(Boolean);const out=[];let line='';for(const wd of words){const tl=line?line+' '+wd:wd;if(x.measureText(tl).width>w&&line){out.push(line);line=wd;if(out.length===max)break}else line=tl}if(out.length<max&&line)out.push(line);if(out.length===max&&words.join(' ').length>out.join(' ').length){let l=out[max-1];while(l&&x.measureText(l+'…').width>w)l=l.slice(0,-1);out[max-1]=l+'…'}return out}
+function cover(x,img,X,Y,W,H,rad){x.save();x.beginPath();x.roundRect(X,Y,W,H,rad);x.clip();if(img){const s=Math.max(W/img.width,H/img.height);const w=img.width*s,h=img.height*s;x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h)}else{x.fillStyle='#FFE0CB';x.fillRect(X,Y,W,H);x.fillStyle='#FF6F19';x.font='700 '+Math.round(H*0.16)+'px Outfit,sans-serif';x.textAlign='center';x.fillText('Brunna',X+W/2,Y+H/2+H*0.05);x.textAlign='left'}x.restore()}
+function brandHead(x,W,h,sub){const C=cfg();x.fillStyle='#FF6F19';x.fillRect(0,0,W,h);const cx=110,cy=h/2,R=62;x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,R+8,0,7);x.fill();x.fillStyle='#FF6F19';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.strokeStyle='#2F0D00';x.lineWidth=4;x.beginPath();x.arc(cx,cy,R-8,0,7);x.stroke();x.fillStyle='#2F0D00';x.font='800 22px Outfit,sans-serif';x.textAlign='center';x.fillText('BRUNNA',cx,cy+8);x.textAlign='left';x.font='800 60px Outfit,sans-serif';x.fillText(C.name,205,cy-4);x.font='500 30px Inter,sans-serif';x.fillText(sub,207,cy+42)}
+function foot(x,W,y){const C=cfg();x.fillStyle='#2F0D00';x.fillRect(0,y,W,130);x.fillStyle='#fff';x.font='600 32px Inter,sans-serif';x.textAlign='center';x.fillText(C.wa?['Pedidos por WhatsApp '+C.wa,C.ig].filter(Boolean).join('  ·  '):(C.ig?'Pedidos por Instagram '+C.ig:'Hacé tu pedido'),W/2,y+76);x.textAlign='left'}
+async function fontsReady(){try{await Promise.all([document.fonts.load('800 60px Outfit'),document.fonts.load('700 40px Outfit'),document.fonts.load('500 30px Inter'),document.fonts.load('600 32px Inter')])}catch(e){}}
+async function listImage(){await fontsReady();const L=listed();const W=1080,HH=230,RH=250,FT=130;const c=document.createElement('canvas');c.width=W;c.height=HH+40+L.length*RH+20+FT;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,c.height);brandHead(x,W,HH,'Lista de precios · '+dmy(today()));
+  const imgs=await Promise.all(L.map(r=>loadImg(r.photo)));
+  L.forEach((r,i)=>{const y=HH+40+i*RH;cover(x,imgs[i],50,y,200,200,24);const pp=pubPrice(r);
+    x.fillStyle='#2F0D00';x.font='700 44px Outfit,sans-serif';const nm=wrap(x,r.name,500,1)[0]||'';x.fillText(nm,285,y+58);
+    x.fillStyle='#6E5446';x.font='400 28px Inter,sans-serif';wrap(x,r.desc,500,3).forEach((l,k)=>x.fillText(l,285,y+104+k*38));
+    x.textAlign='right';x.fillStyle='#B84A00';x.font='800 52px Outfit,sans-serif';x.fillText(money(pp.p),W-50,y+64);x.fillStyle='#6E5446';x.font='500 26px Inter,sans-serif';x.fillText(PER[r.mode]||'',W-50,y+102);x.textAlign='left';
+    if(i<L.length-1){x.fillStyle='#F2DACB';x.fillRect(50,y+RH-25,W-100,2)}});
+  foot(x,W,c.height-FT);return c}
+async function oneImage(r){await fontsReady();const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const C=cfg();
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);cover(x,await loadImg(r.photo),0,0,W,860,0);
+  x.fillStyle='#2F0D00';x.font='800 70px Outfit,sans-serif';wrap(x,r.name,W-120,2).forEach((l,k)=>x.fillText(l,60,960+k*78));
+  const ny=960+(wrap(x,r.name,W-120,2).length-1)*78;x.fillStyle='#6E5446';x.font='400 34px Inter,sans-serif';wrap(x,r.desc,W-120,3).forEach((l,k)=>x.fillText(l,60,ny+62+k*46));
+  const pp=pubPrice(r);x.font='800 76px Outfit,sans-serif';const pt=money(pp.p);const pw=x.measureText(pt).width;x.font='600 32px Inter,sans-serif';const uw=x.measureText(PER[r.mode]||'').width;const bw=pw+uw+90;
+  x.fillStyle='#FF6F19';x.beginPath();x.roundRect(W-60-bw,H-120-104,bw,104,52);x.fill();x.fillStyle='#2F0D00';x.font='800 76px Outfit,sans-serif';x.fillText(pt,W-60-bw+34,H-120-26);x.font='600 32px Inter,sans-serif';x.fillText(PER[r.mode]||'',W-60-uw-34,H-120-34);
+  x.fillStyle='#FF6F19';x.fillRect(0,H-80,W,80);x.fillStyle='#2F0D00';x.font='700 32px Outfit,sans-serif';x.textAlign='center';x.fillText([C.name,C.ig].filter(Boolean).join('  ·  '),W/2,H-28);x.textAlign='left';return c}
+async function shareCanvas(c,name,text){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));if(!blob){toast('No se pudo armar la imagen');return}
+  try{const f=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Imagen guardada en Descargas')}
+function cfgSheet(){const C=cfg();openSheet('<h2 id="sheet-title">Datos de la lista</h2><label class="field"><span>Nombre del negocio</span><input class="in" id="cn" value="'+esc(C.name)+'"></label><label class="field"><span>Instagram</span><input class="in" id="ci" value="'+esc(C.ig)+'" placeholder="@brunna.delicias"></label><label class="field"><span>WhatsApp para pedidos</span><input class="in" id="cw" inputmode="tel" value="'+esc(C.wa)+'" placeholder="Ej: 261 555-1234"></label><div class="acts"><button class="btn" data-sh="ok">Guardar</button><button class="btn ghost" data-sh="cancel">Cancelar</button></div>',()=>{S.cfg={name:pan.querySelector('#cn').value.trim()||'Brunna delicias',ig:pan.querySelector('#ci').value.trim(),wa:pan.querySelector('#cw').value.trim()};saveLocal();toast('Datos guardados');return true})}
+function listSection(r){const pp=pubPrice(r);return '<div class="lbl">Para la lista de precios</div><div class="box" style="margin-top:0"><div class="lphoto">'+(r.photo?'<img alt="Foto de '+esc(r.name)+'" src="'+esc(r.photo)+'">':'<span>Sin foto</span>')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0"><label class="btn dark" style="min-height:44px;font-size:15px;cursor:pointer">'+(r.photo?'Cambiar foto':'Agregar foto')+'<input type="file" accept="image/*" data-photo="1" style="display:none"></label>'+(r.photo?'<button class="btn danger" data-act="rmphoto">Quitar foto</button>':'<span></span>')+'</div><label class="field" style="margin:0"><span>Descripción para clientes</span><textarea class="in" data-f="desc" rows="3" placeholder="Ej: Bizcochuelo húmedo de chocolate con dulce de leche y ganache" style="font:16px/1.4 Inter,sans-serif;min-height:84px">'+esc(r.desc||'')+'</textarea></label><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap"><span style="font-size:14px">En la lista: <b class="money">'+money(pp.p)+'</b> '+esc(PER[r.mode]||'')+(pp.saved?'':' <small class="note">(sugerido)</small>')+'</span><button class="chip" data-act="toggleshow" data-id="'+esc(r.id)+'" aria-pressed="'+(r.show!==false)+'">'+(r.show!==false?'Visible en la lista':'Oculto en la lista')+'</button></div></div>'}
 
 /* ---------- eventos ---------- */
 sheet.addEventListener('click',e=>{if(e.target===sheet){closeSheet();return}const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;if(a==='cancel'){closeSheet();return}
@@ -338,6 +396,12 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)retu
   if(d.m&&r){r.margin=num(d.m);document.getElementById('mg').value=fmtN(r.margin);put('rec',r,800);updPrice(r);return}
   switch(d.act){
     case 'settings':settingsSheet();break;
+    case 'cfg':cfgSheet();break;
+    case 'toggleshow':{const rr=S.rec[d.id];if(rr){rr.show=rr.show===false;put('rec',rr);render()}break}
+    case 'rmphoto':delete r.photo;put('rec',r);render();break;
+    case 'shareone':{const rr=S.rec[d.id];if(rr){toast('Armando la imagen…');oneImage(rr).then(c=>shareCanvas(c,'Brunna-'+(rr.name||'producto').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,'-')+'.jpg',rr.name))}break}
+    case 'sharelist':if(!listed().length){toast('No hay productos visibles');break}toast('Armando la imagen…');listImage().then(c=>shareCanvas(c,'Brunna-lista-de-precios.jpg','Lista de precios'));break;
+    case 'sharetext':{if(!listed().length){toast('No hay productos visibles');break}const t=listText();try{navigator.clipboard.writeText(t).catch(()=>{})}catch(x){}window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');break}
     case 'newing':ingSheet(null);break;
     case 'newing-rec':ingSheet(null,nid=>{const rr=cur();if(rr){rr.items=(rr.items||[]).concat([{ing:nid,qty:''}]);put('rec',rr,600)}});break;
     case 'newrec':openSheet('<h2 id="sheet-title">Nueva receta</h2><label class="field"><span>Nombre</span><input class="in" id="nr" placeholder="Ej: Empanadas de carne"></label><div class="acts"><button class="btn" data-sh="ok">Crear</button><button class="btn ghost" data-sh="cancel">Cancelar</button></div>',()=>{const n=pan.querySelector('#nr').value.trim();if(!n){pan.querySelector('#nr').focus();return false}const o={id:uid(),name:n,cat:'dulce',mode:'porcion',yield:'1',margin:80,items:[],extras:[],created:today()};put('rec',o);S.sub={t:'rec',id:o.id};return true});break;
@@ -363,13 +427,14 @@ app.addEventListener('input',e=>{const t=e.target;const r=cur();
   if(t.dataset.ex!=null){r.extras[+t.dataset.ex][t.dataset.k]=t.value;put('rec',r,900);updCalc(r)}});
 app.addEventListener('change',e=>{const t=e.target;const r=cur();
   if(t.id==='hrec'){S.histRec=t.value;render();return}
+  if(r&&t.dataset.photo&&t.files&&t.files[0]){toast('Procesando foto…');readPhoto(t.files[0]).then(u=>{r.photo=u;put('rec',r);render();toast('Foto agregada')},()=>toast('No se pudo leer la foto'));return}
   if(r&&t.dataset.row!=null&&t.dataset.k==='ing'){r.items[+t.dataset.row].ing=t.value;put('rec',r,600);render()}});
-function route(){const h=location.hash.slice(1);S.tab=['recetas','ingredientes','historial'].includes(h)?h:'recetas';S.sub=null;render();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);S.tab=['recetas','ingredientes','precios','historial'].includes(h)?h:'recetas';S.sub=null;render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- arranque ---------- */
-function useLocal(){const d=loadLocal()||{};for(const c of COLLS)S[c]=d[c]&&typeof d[c]==='object'?d[c]:{};S.mode='local'}
-function boot(){const h=location.hash.slice(1);S.tab=['recetas','ingredientes','historial'].includes(h)?h:'recetas';useLocal();render();
+function useLocal(){const d=loadLocal()||{};S.cfg=d.cfg&&typeof d.cfg==='object'?d.cfg:null;for(const c of COLLS)S[c]=d[c]&&typeof d[c]==='object'?d[c]:{};S.mode='local'}
+function boot(){const h=location.hash.slice(1);S.tab=['recetas','ingredientes','precios','historial'].includes(h)?h:'recetas';useLocal();render();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 boot();
